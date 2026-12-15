@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-3121
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.miningshiftsupervisoradmin.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-3121")
+  (:iri-base "https://itonami.cloud/ns/mining-shift-supervisor-admin#")
+
+  (class :mining-shift-supervisor-admin/ShiftReport
+    (:extends [:kotoba/Resource])
+    (:implements [:mining-shift-supervisor-admin/DomainGovernedArtifact])
+    (:primary-key :mining-shift-supervisor-admin/entityId)
+    (:required [:mining-shift-supervisor-admin/entityId :mining-shift-supervisor-admin/shiftDate :mining-shift-supervisor-admin/shiftEndDate :mining-shift-supervisor-admin/statusSummary :mining-shift-supervisor-admin/isComplete :mining-shift-supervisor-admin/crewCount])
+    (:invariant "All administrative actions must pass through the governor StateGraph (intake -> advise -> govern -> decide -> commit/hold) before execution;")
+    (:meaning "governor"))
+
+  (class :mining-shift-supervisor-admin/CrewAssignment
+    (:extends [:kotoba/Resource])
+    (:implements [:mining-shift-supervisor-admin/DomainGovernedArtifact])
+    (:primary-key :mining-shift-supervisor-admin/entityId)
+    (:required [:mining-shift-supervisor-admin/entityId :mining-shift-supervisor-admin/crewMemberId :mining-shift-supervisor-admin/taskDescription :mining-shift-supervisor-admin/assignedAt :mining-shift-supervisor-admin/isAcknowledged])
+    (:invariant "Advisor recommendations are advisory only and never carry operational authority over extraction, production targeting, blasting, or mine-saf")
+    (:meaning "advisor"))
+
+  (class :mining-shift-supervisor-admin/MaintenanceSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:mining-shift-supervisor-admin/DomainGovernedArtifact])
+    (:primary-key :mining-shift-supervisor-admin/entityId)
+    (:required [:mining-shift-supervisor-admin/entityId :mining-shift-supervisor-admin/equipmentId :mining-shift-supervisor-admin/scheduledDate :mining-shift-supervisor-admin/estimatedDurationHours :mining-shift-supervisor-admin/isOverdue])
+    (:invariant "The actor operates strictly within administrative support scope (shift reporting, crew coordination, maintenance scheduling, safety flagging")
+    (:meaning "actor"))
+
+  (class :mining-shift-supervisor-admin/SafetyConcernFlag
+    (:extends [:kotoba/Resource])
+    (:implements [:mining-shift-supervisor-admin/DomainGovernedArtifact])
+    (:primary-key :mining-shift-supervisor-admin/entityId)
+    (:required [:mining-shift-supervisor-admin/entityId :mining-shift-supervisor-admin/concernDescription :mining-shift-supervisor-admin/severityLevel :mining-shift-supervisor-admin/flaggedAt :mining-shift-supervisor-admin/isEscalatedToHuman])
+    (:invariant "All state mutations are recorded as append-only events via the langchain-store DatomicStore seam; no record may be deleted or modified after")
+    (:meaning "store"))
+
+  (class :mining-shift-supervisor-admin/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:mining-shift-supervisor-admin/DomainGovernedArtifact])
+    (:primary-key :mining-shift-supervisor-admin/entityId)
+    (:required [:mining-shift-supervisor-admin/entityId :mining-shift-supervisor-admin/decisionOutcome :mining-shift-supervisor-admin/rationale :mining-shift-supervisor-admin/decidedAt :mining-shift-supervisor-admin/requiresApproval])
+    (:invariant "Every SafetyConcernFlag must set isEscalatedToHuman to true before any governor decision is recorded; automated resolution of safety concern")
+    (:meaning "invariant"))
+
+  (class :mining-shift-supervisor-admin/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:mining-shift-supervisor-admin/DomainGovernedArtifact])
+    (:primary-key :mining-shift-supervisor-admin/entityId)
+    (:required [:mining-shift-supervisor-admin/entityId :mining-shift-supervisor-admin/eventType :mining-shift-supervisor-admin/payloadHash :mining-shift-supervisor-admin/recordedAt :mining-shift-supervisor-admin/isImmutable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Append-only immutable entry in the shift supervision audit ledger."))
+
+  (relation :mining-shift-supervisor-admin/shiftContainsCrewAssignment
+    (:from :mining-shift-supervisor-admin/ShiftReport)
+    (:to :mining-shift-supervisor-admin/CrewAssignment)
+    (:foreign-key :mining-shift-supervisor-admin/entityId))
+
+  (relation :mining-shift-supervisor-admin/shiftReportTriggersSafetyFlag
+    (:from :mining-shift-supervisor-admin/ShiftReport)
+    (:to :mining-shift-supervisor-admin/SafetyConcernFlag)
+    (:foreign-key :mining-shift-supervisor-admin/entityId))
+
+  (relation :mining-shift-supervisor-admin/governorDecisionGovernsAuditEntry
+    (:from :mining-shift-supervisor-admin/GovernorDecision)
+    (:to :mining-shift-supervisor-admin/AuditLedgerEntry)
+    (:foreign-key :mining-shift-supervisor-admin/entityId))
+
+  (relation :mining-shift-supervisor-admin/maintenanceScheduleLinkedToShift
+    (:from :mining-shift-supervisor-admin/ShiftReport)
+    (:to :mining-shift-supervisor-admin/MaintenanceSchedule)
+    (:foreign-key :mining-shift-supervisor-admin/entityId))
+
+  (relation :mining-shift-supervisor-admin/safetyFlagEscalatedByGovernor
+    (:from :mining-shift-supervisor-admin/SafetyConcernFlag)
+    (:to :mining-shift-supervisor-admin/GovernorDecision)
+    (:foreign-key :mining-shift-supervisor-admin/entityId))
+
+  (action :mining-shift-supervisor-admin/log-shift-status
+    (:target :mining-shift-supervisor-admin/ShiftReport)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a shift report record with current administrative status, duration, and summary notes."))
+
+  (action :mining-shift-supervisor-admin/assign-crew-task
+    (:target :mining-shift-supervisor-admin/CrewAssignment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new crew assignment linking a crew member to a specific administrative task within the current shift."))
+
+  (action :mining-shift-supervisor-admin/schedule-maintenance
+    (:target :mining-shift-supervisor-admin/MaintenanceSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a maintenance schedule entry for equipment, setting the planned date and estimated duration."))
+
+  (action :mining-shift-supervisor-admin/flag-safety-concern
+    (:target :mining-shift-supervisor-admin/SafetyConcernFlag)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raises a safety concern flag with severity rating and description, automatically triggering escalation to human review."))
+
+  (action :mining-shift-supervisor-admin/record-governor-decision
+    (:target :mining-shift-supervisor-admin/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable governor decision record capturing the outcome and rationale of a governor-gated evaluation."))
+
+  (action :mining-shift-supervisor-admin/append-audit-entry
+    (:target :mining-shift-supervisor-admin/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new immutable entry to the append-only audit ledger with event type and payload integrity hash."))
+
+)
