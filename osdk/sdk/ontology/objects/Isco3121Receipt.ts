@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CrewAssignment } from './CrewAssignment.js';
-import type { SafetyConcernFlag } from './SafetyConcernFlag.js';
-import type { MaintenanceSchedule } from './MaintenanceSchedule.js';
+import type { Isco3121SchemeEntry } from './Isco3121SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,28 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ShiftReport {
+export namespace Isco3121Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'crewCount'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isComplete'
-    | 'shiftDate'
-    | 'shiftEndDate'
-    | 'statusSummary'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly crewAssignments: CrewAssignment.ObjectSet;
-    readonly maintenanceSchedules: MaintenanceSchedule.ObjectSet;
-    readonly safetyConcernFlags: SafetyConcernFlag.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco3121SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -48,21 +52,9 @@ export namespace ShiftReport {
     /**
      *   property status: active
      *
-     *   display name: 'CrewCount'
-     */
-    readonly crewCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -78,27 +70,39 @@ export namespace ShiftReport {
     /**
      *   property status: active
      *
-     *   display name: 'IsComplete'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isComplete: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShiftDate'
+     *   display name: 'ReceiptId'
      */
-    readonly shiftDate: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ShiftEndDate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly shiftEndDate: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StatusSummary'
+     *   display name: 'RootCid'
      */
-    readonly statusSummary: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,38 +115,44 @@ export namespace ShiftReport {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ShiftReport, ShiftReport.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco3121Receipt, Isco3121Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ShiftReport.Props = keyof ShiftReport.Props,
-  > = $Osdk.Instance<ShiftReport, OPTIONS, K>;
+    K extends keyof Isco3121Receipt.Props = keyof Isco3121Receipt.Props,
+  > = $Osdk.Instance<Isco3121Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ShiftReport.Props = keyof ShiftReport.Props,
+    K extends keyof Isco3121Receipt.Props = keyof Isco3121Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ShiftReport extends $ObjectTypeDefinition {
+export interface Isco3121Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ShiftReport';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco3121Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ShiftReport.ObjectSet;
-    props: ShiftReport.Props;
-    linksType: ShiftReport.Links;
-    strictProps: ShiftReport.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ShiftReport';
-    description: "Administrative record of a mining shift's status, duration, and summary notes logged by the shift supervisor.";
-    displayName: 'Shift Report';
+    objectSet: Isco3121Receipt.ObjectSet;
+    props: Isco3121Receipt.Props;
+    linksType: Isco3121Receipt.Links;
+    strictProps: Isco3121Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco3121Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-3121.';
+    displayName: 'ISCO-3121 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -150,20 +160,24 @@ export interface ShiftReport extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      crewAssignments: $ObjectMetadata.Link<CrewAssignment, true>;
-      maintenanceSchedules: $ObjectMetadata.Link<MaintenanceSchedule, true>;
-      safetyConcernFlags: $ObjectMetadata.Link<SafetyConcernFlag, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco3121SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,21 +187,9 @@ export interface ShiftReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CrewCount'
-       */
-      crewCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,27 +205,39 @@ export interface ShiftReport extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsComplete'
+       *   display name: 'OntologyVerificationState'
        */
-      isComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShiftDate'
+       *   display name: 'ReceiptId'
        */
-      shiftDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShiftEndDate'
+       *   display name: 'RepositoryAnchorId'
        */
-      shiftEndDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StatusSummary'
+       *   display name: 'RootCid'
        */
-      statusSummary: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,22 +250,28 @@ export interface ShiftReport extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ShiftReport';
+    rid: 'ri.Isco3121Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ShiftReport = {
+export const Isco3121Receipt = {
   type: 'object',
-  apiName: 'ShiftReport',
+  apiName: 'Isco3121Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ShiftReport',
+    rid: 'ri.Isco3121Receipt',
   },
-} satisfies ShiftReport & { internalDoNotUseMetadata: { rid: string } } as ShiftReport;
+} satisfies Isco3121Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco3121Receipt;
